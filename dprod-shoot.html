@@ -639,6 +639,7 @@ function moveNavSel(name){
 // ─── View routing ────────────────────────────────────────────────────
 function showView(name){
   VIEWS.forEach(v=>{document.getElementById('view-'+v).hidden=(v!==name);document.getElementById('nav-'+v).classList.toggle('active',v===name);});
+  try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}
   moveNavSel(name);
   if(name==='calendar')renderCal();
   if(name==='summary'){summaryM=new Date().getMonth();summaryY=new Date().getFullYear();renderSummary();}
