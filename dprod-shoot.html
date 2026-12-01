@@ -41,11 +41,11 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#000}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#000}
 body{color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 /* ── Layout ── */
-.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;width:100%;max-width:100%;margin:0 auto;position:relative}
 .view{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
 .inner{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:24px}
 .view[hidden]{display:none!important}
@@ -618,7 +618,7 @@ let deferredInstall=null;
   const mf={name:'Dprod Shoot Planner',short_name:'Dprod',display:'standalone',background_color:'#000000',theme_color:'#000000',start_url:'./',icons:[{src:icon,sizes:'192x192',type:'image/svg+xml'}]};
   try{const b=new Blob([JSON.stringify(mf)],{type:'application/manifest+json'});document.getElementById('pwa-manifest').href=URL.createObjectURL(b);}catch(e){}
   if('serviceWorker' in navigator){
-    const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>clients.claim());self.addEventListener('fetch',e=>{if(e.request.url.startsWith('http'))e.respondWith(fetch(e.request).catch(()=>new Response('offline')));});`;
+    const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>clients.claim());self.addEventListener('fetch',e=>{if(e.request.url.startsWith('http'))e.respondWith(fetch(e.request).catch(()=>new Response('offline')));});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(cs=>{if(cs.length)cs[0].focus();else clients.openWindow('/');})});`;
     try{const b=new Blob([sw],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(b)).catch(()=>{});}catch(e){}
   }
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block';});
@@ -975,6 +975,31 @@ function dismissPill(){
   setTimeout(()=>{p.hidden=true;setTimeout(nextPill,200);},300);
 }
 
+// ─── Real system notifications ────────────────────────────────────────
+async function requestNotifPerm(){
+  if(!('Notification' in window))return false;
+  if(Notification.permission==='granted')return true;
+  const p=await Notification.requestPermission();
+  return p==='granted';
+}
+function sysNotif(title,body,tag){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'22\' fill=\'%23000\'/><text y=\'.9em\' font-size=\'72\' x=\'14\'>🎬</text></svg>',badge:'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'22\' fill=\'%23c4ff00\'/><text y=\'.9em\' font-size=\'72\' x=\'14\'>🎬</text></svg>',tag:tag||'dprod',vibrate:[200,100,200]}));
+    } else {
+      new Notification(title,{body,tag:tag||'dprod'});
+    }
+  }catch(e){}
+}
+function scheduleNotifAt(h,m,title,body,tag){
+  const now=new Date(),target=new Date();
+  target.setHours(h,m,0,0);
+  if(target<=now)return;
+  const ms=target-now;
+  setTimeout(()=>sysNotif(title,body,tag),ms);
+}
+
 // ─── Notifications check ──────────────────────────────────────────────
 function checkAllNotifs(){
   const today=todayStr();
@@ -982,19 +1007,33 @@ function checkAllNotifs(){
   const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
   const yStr=dk(yesterday.getFullYear(),yesterday.getMonth()+1,yesterday.getDate());
   const yShoot=ST.shoots.find(s=>s.date===yStr&&s.completed);
-  if(ST.settings.morningGreet&&yShoot)showPill('🌅','Gratulálok a tegnapi forgatáshoz!',`Kerestél: ${fm(yShoot.actualEarnings)}`);
+  if(ST.settings.morningGreet&&yShoot){
+    showPill('🌅','Gratulálok a tegnapi forgatáshoz!',`Kerestél: ${fm(yShoot.actualEarnings)}`);
+    sysNotif('🌅 Gratulálok!',`Tegnapi forgatás: ${yShoot.location} · ${fm(yShoot.actualEarnings)}`,'morning');
+  }
   if(ST.settings.daysBefore){
     const target=new Date();target.setDate(target.getDate()+ST.settings.daysBefore);
     const tStr=dk(target.getFullYear(),target.getMonth()+1,target.getDate());
     const s=ST.shoots.find(x=>x.date===tStr&&!x.completed);
-    if(s)showPill('📅',`${ST.settings.daysBefore} nap múlva forgatás!`,s.location);
+    if(s){showPill('📅',`${ST.settings.daysBefore} nap múlva forgatás!`,s.location);sysNotif('📅 Forgatás közeleg!',`${ST.settings.daysBefore} nap múlva: ${s.location}`,'upcoming');}
   }
   const d=new Date();
   if(d.getDate()<=3&&ST.settings.invoiceRemind){
     const uninv=ST.shoots.filter(s=>s.completed&&!s.invoiced&&s.date<today);
-    if(uninv.length)showPill('🧾','Ne felejtsd el kiszámlázni!',uninv.map(s=>s.location).slice(0,2).join(', '),10000);
+    if(uninv.length){showPill('🧾','Ne felejtsd el kiszámlázni!',uninv.map(s=>s.location).slice(0,2).join(', '),10000);sysNotif('🧾 Számlázatlan forgatások!',uninv.map(s=>s.location).slice(0,3).join(', '),'invoice');}
   }
-  if(ST.settings.eveningRemind){const ts=ST.shoots.find(s=>s.date===today&&s.completed&&!s.actualEarnings);if(ts)showPill('🌙','Írd be a kereset összegét!',ts.location);}
+  if(ST.settings.eveningRemind){
+    const ts=ST.shoots.find(s=>s.date===today&&s.completed&&!s.actualEarnings);
+    if(ts){showPill('🌙','Írd be a kereset összegét!',ts.location);sysNotif('🌙 Ne felejtsd el!','Írd be a mai kereset összegét!','evening');}
+    else scheduleNotifAt(20,0,'🌙 Dprod Planner','Volt ma valami forgatás? Ne felejtsd el bevezetni!','evening-sched');
+  }
+  // Schedule tomorrow's reminder
+  if(ST.settings.daysBefore){
+    const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+    const tmrStr=dk(tmr.getFullYear(),tmr.getMonth()+1,tmr.getDate());
+    const upcoming=ST.shoots.find(x=>x.date===tmrStr&&!x.completed);
+    if(upcoming)scheduleNotifAt(9,0,'📅 Holnap forgatás!',`${upcoming.location} · ${upcoming.startTime||''}–${upcoming.endTime||''}`,'tomorrow');
+  }
   renderSettings();
 }
 
@@ -1021,8 +1060,12 @@ renderCal();
 renderSettings();
 setTimeout(()=>moveNavSel('calendar'),100);
 setTimeout(checkAllNotifs,1200);
-setTimeout(()=>{
-  if('Notification' in window&&Notification.permission==='default')
-    Notification.requestPermission().then(p=>{if(p==='granted')showPill('🔔','Értesítések bekapcsolva!','Szuper, mindig értesítünk!');});
-},3000);
+setTimeout(async()=>{
+  if('Notification' in window&&Notification.permission==='default'){
+    const granted=await requestNotifPerm();
+    if(granted)showPill('🔔','Értesítések bekapcsolva!','Kapni fogsz értesítést forgatás előtt és után!');
+  } else if('Notification' in window&&Notification.permission==='granted'){
+    showPill('🔔','Értesítések aktívak','Minden forgatásról értesítünk!');
+  }
+},2500);
 </script>
