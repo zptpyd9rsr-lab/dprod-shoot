@@ -1,0 +1,1039 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dprod Shoot</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dprod">
+<link rel="manifest" id="pwa-manifest">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+<style>
+/* ── Liquid Glass · Pure Black · Lime Accent ── */
+:root {
+  --bg:       #000000;
+  --bg1:      #0a0a0a;
+  --g1:       rgba(255,255,255,0.07);  /* glass light */
+  --g2:       rgba(255,255,255,0.11);  /* glass mid */
+  --g3:       rgba(255,255,255,0.16);  /* glass strong */
+  --gb:       rgba(255,255,255,0.09);  /* glass border */
+  --gbs:      rgba(255,255,255,0.14);  /* glass border strong */
+  --blur:     blur(28px) saturate(1.8);
+  --blur-sm:  blur(16px) saturate(1.6);
+  --accent:   #c4ff00;
+  --acc-dim:  rgba(196,255,0,0.14);
+  --acc-glow: rgba(196,255,0,0.3);
+  --text:     #ffffff;
+  --text2:    rgba(255,255,255,0.55);
+  --text3:    rgba(255,255,255,0.28);
+  --green:    #30d158;
+  --grn-dim:  rgba(48,209,88,0.15);
+  --blue:     #0a84ff;
+  --blu-dim:  rgba(10,132,255,0.15);
+  --orange:   #ff9f0a;
+  --red:      #ff453a;
+  --r:        18px;
+  --rsm:      12px;
+  --spring:   cubic-bezier(0.34,1.56,0.64,1);
+  --ease:     cubic-bezier(0.4,0,0.2,1);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000}
+body{color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* ── Layout ── */
+.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
+.inner{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:24px}
+.view[hidden]{display:none!important}
+.view::-webkit-scrollbar{display:none}
+
+/* ── Liquid Glass Mixin ── */
+.gl{
+  background:var(--g1);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--gb);
+  box-shadow:0 2px 0 var(--g2) inset,0 20px 60px rgba(0,0,0,0.6);
+}
+.gl-sm{
+  background:var(--g1);
+  backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--gb);
+}
+
+/* ── Bottom Nav ── */
+.bottom-nav{
+  flex-shrink:0;position:relative;
+  background:rgba(10,10,10,0.75);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-top:1px solid var(--gb);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px));
+  height:calc(60px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;z-index:50;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:6px 2px;border:none;background:none;cursor:pointer;
+  color:var(--text3);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  transition:color .2s var(--ease);
+}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn.active svg{stroke:var(--accent);filter:drop-shadow(0 0 6px var(--acc-glow))}
+.nav-sel{
+  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);
+  height:2px;width:28px;border-radius:1px;background:var(--accent);
+  box-shadow:0 0 8px var(--acc-glow);
+  transition:left .3s var(--spring);
+}
+
+/* ── Typography ── */
+.h1{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.lbl{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+
+/* ── iOS Notification Pill ── */
+.ios-pill{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,14px) + 10px);
+  left:50%;transform:translateX(-50%) translateY(0);
+  background:rgba(22,22,24,0.88);
+  backdrop-filter:blur(40px) saturate(2.2);-webkit-backdrop-filter:blur(40px) saturate(2.2);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:60px;
+  padding:10px 20px 10px 14px;
+  min-width:220px;max-width:360px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.7),0 1px 0 rgba(255,255,255,0.08) inset;
+  z-index:999;
+  display:flex;align-items:center;gap:10px;
+  animation:pillIn .5s var(--spring) forwards;
+  cursor:pointer;
+}
+.ios-pill[hidden]{display:none!important}
+@keyframes pillIn{from{transform:translateX(-50%) translateY(calc(-100% - 20px));opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+@keyframes pillOut{from{transform:translateX(-50%) translateY(0);opacity:1}to{transform:translateX(-50%) translateY(calc(-100% - 20px));opacity:0}}
+.pill-icon{font-size:20px;flex-shrink:0}
+.pill-body{flex:1;min-width:0}
+.pill-title{font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-sub{font-size:11px;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-close{color:var(--text3);font-size:16px;flex-shrink:0}
+
+/* ── Countdown card ── */
+.countdown{
+  background:linear-gradient(145deg,rgba(196,255,0,0.12) 0%,rgba(196,255,0,0.04) 50%,transparent 100%);
+  border:1px solid rgba(196,255,0,0.3);border-radius:var(--r);
+  padding:18px 20px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.countdown::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--acc-glow);filter:blur(40px);pointer-events:none}
+.cd-eyebrow{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;opacity:.8}
+.cd-loc{font-size:19px;font-weight:900;letter-spacing:-.01em;margin-bottom:2px}
+.cd-when{font-size:12px;color:var(--text2);margin-bottom:12px}
+.cd-time{font-size:42px;font-weight:900;color:var(--accent);letter-spacing:-.03em;line-height:1;text-shadow:0 0 30px var(--acc-glow)}
+.cd-time span{font-size:14px;font-weight:600;color:var(--text2)}
+.cd-meta{font-size:12px;color:var(--text2);margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}
+.cd-tag{background:rgba(255,255,255,0.08);border-radius:50px;padding:3px 10px;font-size:11px;font-weight:600}
+
+/* ── Calendar ── */
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.year-sel{font-size:13px;font-weight:700;color:var(--text2);background:var(--g1);border:1px solid var(--gb);border-radius:50px;padding:5px 12px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);color:var(--text2);display:flex;align-items:center;justify-content:center;transition:background .15s;border:1px solid var(--gb)}
+.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:20px}
+.cal-hdr{text-align:center;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--text3);padding:4px 0}
+.cal-day{
+  aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;cursor:pointer;position:relative;
+  font-size:13px;font-weight:700;transition:all .15s;
+  border:1px solid transparent;color:var(--text2);
+}
+.cal-day:active{transform:scale(.92)}
+.cal-day.today{border-color:var(--accent);color:var(--accent);background:var(--acc-dim);text-shadow:0 0 12px var(--acc-glow)}
+.cal-day.other-m{color:var(--text3)}
+.cal-day.has-shoot{background:var(--acc-dim);color:var(--text)}
+.cal-day.has-shoot::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.cal-day.done-shoot{background:var(--grn-dim);color:var(--text)}
+.cal-day.done-shoot::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green)}
+
+/* ── Shoot rows ── */
+.shoot-row{
+  display:flex;align-items:center;gap:13px;
+  padding:14px 15px;border-radius:var(--rsm);
+  background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--gb);
+  margin-bottom:8px;cursor:pointer;
+  transition:border-color .2s,background .2s;
+}
+.shoot-row:active{background:var(--g2)}
+.s-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;box-shadow:0 0 8px var(--accent)}
+.s-dot.done{background:var(--green);box-shadow:0 0 8px var(--green)}
+.s-dot.inv{background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.s-info{flex:1;min-width:0}
+.s-top{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.s-right{text-align:right;flex-shrink:0}
+.s-earn{font-weight:900;font-size:13px;color:var(--accent)}
+.s-earn.done{color:var(--green)}
+.s-st{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.overlay[hidden]{display:none!important}
+.sheet{
+  background:rgba(14,14,16,0.92);
+  backdrop-filter:blur(40px) saturate(2);-webkit-backdrop-filter:blur(40px) saturate(2);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:28px 28px 0 0;
+  width:100%;max-width:430px;max-height:93vh;overflow-y:auto;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  animation:sheetUp .35s var(--spring);
+  box-shadow:0 -20px 80px rgba(0,0,0,0.8);
+}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes sheetUp{from{transform:translateY(100%);opacity:.8}to{transform:translateY(0);opacity:1}}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.18);margin:14px auto 0}
+.sheet-hdr{padding:16px 20px 10px;display:flex;align-items:flex-start;justify-content:space-between}
+.sheet-title{font-size:22px;font-weight:900;letter-spacing:-.01em}
+.sheet-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.sheet-body{padding:0 20px 24px}
+.x-btn{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;background:var(--g2);color:var(--text2);font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px;border:1px solid var(--gb)}
+
+/* ── Forms ── */
+.fg{margin-bottom:14px}
+.fl{font-size:11px;font-weight:800;color:var(--text2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;display:block}
+.fi{width:100%;padding:12px 14px;border-radius:var(--rsm);background:var(--g1);border:1px solid var(--gb);color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm)}
+.fi:focus{border-color:rgba(196,255,0,0.5);box-shadow:0 0 0 3px rgba(196,255,0,0.08)}
+.fi::placeholder{color:var(--text3)}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 15px;border-radius:50px;border:1px solid var(--gb);background:var(--g1);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm)}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--acc-dim);border-color:rgba(196,255,0,0.4);color:var(--accent);box-shadow:0 0 16px rgba(196,255,0,0.1)}
+.mwrap{position:relative}
+.mwrap .fi{padding-right:40px;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.msuf{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--text2)}
+.note{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ── Buttons ── */
+.btn{width:100%;padding:15px;border-radius:var(--r);border:none;cursor:pointer;font-size:15px;font-weight:800;font-family:inherit;transition:all .15s;letter-spacing:.01em}
+.btn:active{transform:scale(.97)}
+.btn-acc{background:var(--accent);color:#000;box-shadow:0 4px 20px rgba(196,255,0,0.25)}
+.btn-acc:hover{box-shadow:0 4px 28px rgba(196,255,0,0.4)}
+.btn-glass{background:var(--g2);color:var(--text);border:1px solid var(--gb);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm)}
+.btn-green{background:linear-gradient(135deg,#30d158,#1db954);color:#fff;box-shadow:0 4px 16px rgba(48,209,88,0.3)}
+.btn-blue{background:linear-gradient(135deg,#0a84ff,#0066cc);color:#fff}
+.btn-red{background:rgba(255,69,58,0.14);color:var(--red);border:1px solid rgba(255,69,58,0.3)}
+.btn-sm{padding:10px 20px;font-size:13px;border-radius:var(--rsm);width:auto}
+.btn-row{display:flex;gap:9px;margin-top:14px}
+.btn-row .btn{flex:1}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.stat{background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);border:1px solid var(--gb);border-radius:var(--r);padding:16px;text-align:center}
+.stat.acc{border-color:rgba(196,255,0,0.3);background:var(--acc-dim)}
+.stat.grn{border-color:rgba(48,209,88,0.3);background:var(--grn-dim)}
+.stat-n{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.02em}
+.stat-n.c-acc{color:var(--accent);text-shadow:0 0 20px var(--acc-glow)}
+.stat-n.c-grn{color:var(--green)}
+.stat-n.c-blu{color:var(--blue)}
+.stat-u{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* Net */
+.net{background:var(--acc-dim);border:1px solid rgba(196,255,0,0.3);border-radius:var(--r);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.net-n{font-size:30px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 24px var(--acc-glow)}
+.net-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px}
+
+/* Summary list */
+.sum-shoot{background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);border:1px solid var(--gb);border-radius:var(--r);padding:15px;margin-bottom:9px}
+.sum-shoot.done-s{border-color:rgba(48,209,88,0.3)}
+.sum-shoot.inv-s{border-color:rgba(10,132,255,0.3)}
+.sum-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sum-date{font-weight:900;font-size:15px;letter-spacing:-.01em}
+.badge{padding:3px 10px;border-radius:50px;font-size:10px;font-weight:800}
+.b-done{background:var(--grn-dim);color:var(--green)}
+.b-inv{background:var(--blu-dim);color:var(--blue)}
+.b-pend{background:var(--acc-dim);color:var(--accent)}
+.sum-loc{font-size:13px;color:var(--text2);margin-bottom:5px}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2)}
+.sum-earn{font-size:17px;font-weight:900}
+.sum-earn.c-grn{color:var(--green)}
+.sum-earn.c-org{color:var(--orange)}
+
+/* Settings */
+.set-sec{margin-bottom:22px}
+.set-card{background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);border:1px solid var(--gb);border-radius:var(--r);padding:0 16px}
+.tr{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--gb)}
+.tr:last-child{border-bottom:none}
+.tr-i h3{font-weight:700;font-size:14px}
+.tr-i p{font-size:11px;color:var(--text2);margin-top:2px}
+.tog{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,0.14);position:relative;cursor:pointer;border:none;transition:background .25s;flex-shrink:0}
+.tog.on{background:var(--accent)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);transition:transform .25s var(--spring)}
+.tog.on::after{transform:translateX(20px)}
+.loc-item{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);border:1px solid var(--gb);border-radius:var(--rsm);margin-bottom:7px}
+.loc-nm{font-weight:700;font-size:14px}
+.loc-km{font-size:11px;color:var(--text2);margin-top:1px}
+.del-btn{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,69,58,0.14);color:var(--red);font-size:14px;display:flex;align-items:center;justify-content:center}
+
+/* Install card */
+.install-card{background:linear-gradient(135deg,rgba(10,132,255,0.15) 0%,var(--g1) 70%);border:1px solid rgba(10,132,255,0.3);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.install-step{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--gb);font-size:13px}
+.install-step:last-child{border-bottom:none}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Fuel card */
+.fuel{background:linear-gradient(135deg,rgba(10,132,255,0.12) 0%,var(--g1) 70%);border:1px solid rgba(10,132,255,0.25);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.fuel-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--gb)}
+.fuel-row:last-child{border-bottom:none}
+.fuel-k{color:var(--text2)}
+.fuel-v{font-weight:800}
+.fuel-v.c-blu{color:var(--blue)}
+.fuel-v.c-red{color:var(--red)}
+.fuel-v.c-grn{color:var(--green)}
+
+/* Charts */
+.chart-wrap{background:var(--g1);backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);border:1px solid var(--gb);border-radius:var(--r);padding:18px;margin-bottom:14px;overflow:hidden}
+.chart-title{font-weight:800;font-size:14px;margin-bottom:16px}
+.chart-svg{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* Notif preview */
+.notif-prev{background:var(--g1);border:1px solid var(--gb);border-radius:var(--rsm);padding:12px 14px;margin-bottom:7px;display:flex;gap:10px}
+.np-icon{font-size:17px;flex-shrink:0}
+.np-title{font-weight:700;font-size:13px}
+.np-desc{font-size:11px;color:var(--text2);margin-top:1px}
+
+/* Post-shoot */
+.check-row{display:flex;gap:9px;margin-top:14px}
+.cyes{flex:1;padding:14px;border-radius:var(--r);border:1px solid rgba(48,209,88,0.4);background:var(--grn-dim);color:var(--green);font-size:15px;font-weight:800;cursor:pointer;transition:all .15s}
+.cno{flex:1;padding:14px;border-radius:var(--r);border:1px solid rgba(255,69,58,0.4);background:rgba(255,69,58,0.1);color:var(--red);font-size:15px;font-weight:800;cursor:pointer;transition:all .15s}
+.cyes:active,.cno:active{transform:scale(.95)}
+
+/* Det rows */
+.det{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid var(--gb)}
+.det:last-child{border-bottom:none}
+.det-k{color:var(--text2)}
+.det-v{font-weight:700}
+
+/* Month tabs */
+.mtabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex-shrink:0;padding:7px 14px;border-radius:50px;font-size:12px;font-weight:800;border:1px solid var(--gb);background:var(--g1);color:var(--text3);cursor:pointer;transition:all .2s}
+.mtab.on{background:var(--acc-dim);border-color:rgba(196,255,0,0.4);color:var(--accent)}
+
+/* Empty */
+.empty{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty h3{font-weight:900;font-size:18px;margin-bottom:6px;color:var(--text)}
+.empty p{font-size:13px}
+
+/* Section divider */
+.sec-div{display:flex;align-items:center;gap:10px;margin:20px 0 14px}
+.sec-div::before,.sec-div::after{content:'';flex:1;height:1px;background:var(--gb)}
+
+/* FAB */
+.fab{position:fixed;right:20px;bottom:calc(76px + env(safe-area-inset-bottom,0px) + 14px);width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;z-index:60;background:var(--accent);color:#000;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(196,255,0,0.4);transition:transform .2s var(--spring);display:none}
+.fab:active{transform:scale(.88)}
+</style>
+
+<div class="app">
+
+  <!-- iOS-style notification pill -->
+  <div class="ios-pill" id="pill" hidden onclick="dismissPill()">
+    <span class="pill-icon" id="pillIcon">🔔</span>
+    <div class="pill-body">
+      <div class="pill-title" id="pillTitle"></div>
+      <div class="pill-sub" id="pillSub"></div>
+    </div>
+    <span class="pill-close">×</span>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="view" id="view-calendar">
+    <div class="inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div class="h1">🎬 Naptár</div>
+        <button class="btn btn-acc btn-sm" onclick="openShootModal(null)">+ Forgatás</button>
+      </div>
+
+      <div class="countdown" id="countdownCard" hidden></div>
+
+      <div class="month-nav">
+        <button class="icon-btn" onclick="changeM(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="h2" id="monthTitle"></div>
+          <select class="year-sel" id="calYear" onchange="calY=+this.value;renderCal()">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <button class="icon-btn" onclick="changeM(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+
+      <div class="cal-grid" id="calGrid">
+        <div class="cal-hdr">H</div><div class="cal-hdr">K</div><div class="cal-hdr">SZ</div>
+        <div class="cal-hdr">CS</div><div class="cal-hdr">P</div><div class="cal-hdr">SZ</div><div class="cal-hdr">V</div>
+      </div>
+
+      <div class="lbl" style="margin-top:4px">Összes forgatásod</div>
+      <div id="upcomingList"></div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="view" id="view-summary" hidden>
+    <div class="inner">
+      <div class="h1" style="margin-bottom:20px">📊 Összegző</div>
+      <div class="mtabs" id="summaryTabs"></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="net" id="netCard" hidden>
+        <div><div class="net-lbl">Nettó kereset</div><div class="net-n" id="netVal"></div></div>
+        <div style="text-align:right;font-size:11px;color:var(--text2)" id="fuelInfo"></div>
+      </div>
+      <div class="lbl">Forgatásaid</div>
+      <div id="summaryList"></div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="view" id="view-analysis" hidden>
+    <div class="inner">
+      <div class="h1" style="margin-bottom:20px">📈 Elemzés</div>
+      <div id="analysisContent"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="view" id="view-settings" hidden>
+    <div class="inner">
+      <div class="h1" style="margin-bottom:20px">⚙️ Beállítások</div>
+
+      <!-- Install -->
+      <div class="set-sec">
+        <div class="lbl">📲 Telepítés a telefonodra / gépedre</div>
+        <div class="install-card">
+          <div style="font-weight:800;font-size:15px;margin-bottom:12px">Hogyan telepítsd az appot?</div>
+          <div class="install-step"><div class="step-num">1</div><div><strong>iPhone / iPad:</strong> Nyisd meg Safari-ban → 📤 Megosztás → „Főképernyőre"</div></div>
+          <div class="install-step"><div class="step-num">2</div><div><strong>Mac (Chrome/Edge):</strong> A böngésző jobb oldalán a ⊕ gombra kattints → Telepítés</div></div>
+          <div class="install-step"><div class="step-num">3</div><div><strong>Android:</strong> Chrome → ⋮ menü → „Hozzáadás a főképernyőhöz"</div></div>
+          <div class="install-step" style="border:none;padding-top:12px;border-top:1px solid var(--gb);margin-top:4px"><div class="step-num" style="background:var(--accent);color:#000">📂</div><div>Vagy nyisd meg a <strong>dprod-shoot.html</strong> fájlt lokálisan – az is telepíthető!</div></div>
+        </div>
+        <button class="btn btn-blue btn-sm" id="installBtn" style="display:none" onclick="triggerInstall()">⬇️ Telepítés most</button>
+      </div>
+
+      <!-- Fuel -->
+      <div class="set-sec">
+        <div class="lbl">⛽ Üzemanyag</div>
+        <div class="set-card">
+          <div class="tr" style="align-items:flex-end;padding-top:16px">
+            <div class="tr-i"><h3>Dízelár</h3><p>Jelenlegi ár litereként</p></div>
+            <div class="mwrap" style="width:120px"><input class="fi" type="number" id="dieselPrice" placeholder="680" inputmode="numeric" oninput="saveFuel()"><span class="msuf">Ft/L</span></div>
+          </div>
+          <div class="tr" style="border-bottom:none;padding-bottom:16px;flex-direction:column;align-items:flex-start;gap:10px">
+            <div class="tr-i"><h3>Átlagfogyasztás</h3></div>
+            <div class="chip-row">
+              <button class="chip" id="chip-65" onclick="setCons(6.5)">6,5 L/100km</button>
+              <button class="chip" id="chip-70" onclick="setCons(7.0)">7,0 L/100km</button>
+              <button class="chip" id="chip-80" onclick="setCons(8.0)">8,0 L/100km</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="set-sec">
+        <div class="lbl">🔔 Értesítések</div>
+        <div class="set-card">
+          <div class="tr">
+            <div class="tr-i"><h3>Emlékeztető előtte</h3><p>Hány nappal előtte szóljon</p></div>
+            <select class="fi fi-sel" id="daysBefore" style="width:76px;padding:7px 10px;font-size:13px" onchange="saveSetting('daysBefore',+this.value)">
+              <option value="1">1 nap</option><option value="2">2 nap</option><option value="3">3 nap</option>
+            </select>
+          </div>
+          <div class="tr"><div class="tr-i"><h3>Reggeli gratulálás</h3><p>Gratulálok a tegnapi forgatáshoz 🌅</p></div><button class="tog" id="tog-morning" onclick="togSetting('morningGreet')"></button></div>
+          <div class="tr"><div class="tr-i"><h3>Esti kereset-emlékeztető</h3><p>Írd be, mennyit kerestél 🌙</p></div><button class="tog" id="tog-evening" onclick="togSetting('eveningRemind')"></button></div>
+          <div class="tr"><div class="tr-i"><h3>Sikerült? – forgatás után</h3><p>Visszajelzés kérés 2 órával a vége után</p></div><button class="tog" id="tog-postcheck" onclick="togSetting('postShootCheck')"></button></div>
+          <div class="tr"><div class="tr-i"><h3>Számlázási emlékeztető</h3><p>Hónap elején: mit kell kiszámlázni</p></div><button class="tog" id="tog-invoice" onclick="togSetting('invoiceRemind')"></button></div>
+        </div>
+      </div>
+
+      <!-- Notifications preview -->
+      <div class="set-sec">
+        <div class="lbl">📋 Aktív értesítések</div>
+        <div id="notifPreview"></div>
+        <button class="btn btn-glass btn-sm" style="margin-top:4px" onclick="checkAllNotifs()">Ellenőrzés most</button>
+      </div>
+
+      <!-- Locations -->
+      <div class="set-sec">
+        <div class="lbl">📍 Helyszíneid</div>
+        <div id="locationsList"></div>
+        <div class="set-card" style="padding:16px;margin-top:8px">
+          <div class="fg"><label class="fl">Helyszín neve</label><input class="fi" id="newLocName" placeholder="Pl. Gedeon Nyíregyháza"></div>
+          <div class="fg" style="margin-bottom:12px">
+            <label class="fl">Távolság (km, oda)</label>
+            <div class="mwrap"><input class="fi" type="number" id="newLocKm" placeholder="40" inputmode="numeric"><span class="msuf">km</span></div>
+            <div class="note">Oda-vissza: az app automatikusan duplázza</div>
+          </div>
+          <button class="btn btn-acc btn-sm" onclick="addLoc()">Hozzáadás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-sel" id="navSel"></div>
+    <button class="nav-btn active" id="nav-calendar" onclick="showView('calendar')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Naptár
+    </button>
+    <button class="nav-btn" id="nav-summary" onclick="showView('summary')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Összegző
+    </button>
+    <button class="nav-btn" id="nav-analysis" onclick="showView('analysis')">
+      <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      Elemzés
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="showView('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Beállítások
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: Shoot -->
+<div class="overlay" id="overlayShoot" hidden onclick="closeBg('overlayShoot','closeShootModal')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr">
+      <div><div class="sheet-title" id="mTitle">📹 Új forgatás</div><div class="sheet-sub" id="mSub"></div></div>
+      <button class="x-btn" onclick="closeShootModal()">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fg" id="dateGroup">
+        <label class="fl">Dátum</label><input type="date" class="fi" id="shootDate">
+      </div>
+      <div class="fg">
+        <label class="fl">Helyszín</label>
+        <select class="fi" id="locSel" onchange="onLocChange()"></select>
+        <input type="text" class="fi" id="newLocIn" placeholder="Helyszín neve..." style="margin-top:7px;display:none">
+      </div>
+      <div class="fg">
+        <label class="fl">Időpont</label>
+        <div class="time-row">
+          <div><div style="font-size:11px;color:var(--text2);margin-bottom:4px">Kezdés</div><input type="time" class="fi" id="startTime" value="09:00"></div>
+          <div><div style="font-size:11px;color:var(--text2);margin-bottom:4px">Vége</div><input type="time" class="fi" id="endTime" value="14:00"></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Videók száma</label>
+        <div class="chip-row" id="vcChips">
+          <button class="chip" onclick="setVid(4)">4 videó</button>
+          <button class="chip" onclick="setVid(8)">8 videó</button>
+          <button class="chip" onclick="setVid(12)">12 videó</button>
+          <button class="chip" id="chip-vc" onclick="setVid('x')">Egyéni</button>
+        </div>
+        <input type="number" class="fi" id="vcIn" placeholder="Hány videó?" min="1" style="margin-top:7px;display:none" oninput="selVid=+this.value">
+      </div>
+      <div class="fg">
+        <label class="fl">Várható kereset</label>
+        <div class="mwrap"><input type="number" class="fi" id="expEarn" placeholder="0" inputmode="numeric"><span class="msuf">Ft</span></div>
+        <div class="note" id="fuelEstLbl"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Megjegyzés <span style="color:var(--text3)">(nem kötelező)</span></label>
+        <input type="text" class="fi" id="shootNotes" placeholder="Pl. hozz statív-ot...">
+      </div>
+      <button class="btn btn-acc" onclick="saveShoot()" id="saveBtn">Mentés</button>
+      <div id="delWrap" style="margin-top:9px;display:none"><button class="btn btn-red" onclick="deleteShoot()">🗑 Törlés</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Complete -->
+<div class="overlay" id="overlayComplete" hidden onclick="closeBg('overlayComplete','closeCompleteModal')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr">
+      <div><div class="sheet-title">Forgatás részletei</div><div class="sheet-sub" id="compDate"></div></div>
+      <button class="x-btn" onclick="closeCompleteModal()">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="set-card" style="padding:14px 16px;margin-bottom:14px" id="compDet"></div>
+      <div id="compActions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Post-shoot check -->
+<div class="overlay" id="overlayCheck" hidden onclick="closeBg('overlayCheck','closeCheckModal')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr">
+      <div><div class="sheet-title">🎬 Sikerült?</div><div class="sheet-sub" id="checkSub"></div></div>
+      <button class="x-btn" onclick="closeCheckModal()">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="set-card" style="padding:14px 16px;margin-bottom:14px" id="checkDet"></div>
+      <div class="check-row">
+        <button class="cyes" onclick="postAns(true)">👍 Igen, bejött!</button>
+        <button class="cno" onclick="showPostNote()">👎 Nem igazán</button>
+      </div>
+      <div id="postNoteW" style="display:none;margin-top:12px">
+        <label class="fl">Mi volt a baj?</label>
+        <input type="text" class="fi" id="postNote" placeholder="Pl. technikai probléma...">
+        <button class="btn btn-glass" style="margin-top:9px" onclick="postAns(false)">Rögzítem</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────────
+const DEFLOCS=[{name:'Gedeon Nyíregyháza',km:40},{name:'Szúrósvíz',km:25},{name:'Kovács Műszaki Üzletház',km:15},{name:'Strollers',km:20}];
+let ST={shoots:[],locations:DEFLOCS,settings:{daysBefore:1,eveningRemind:true,morningGreet:true,postShootCheck:true,invoiceRemind:true,dieselPrice:680,consumption:7.0},pendingCheck:null};
+function fixEnc(s){try{return decodeURIComponent(escape(s));}catch(e){return s;}}
+function hasCorruption(s){return /Ã[\u0080-¿]/.test(s)||s.includes('Ã©')||s.includes('Ã³');}
+function load(){try{const s=localStorage.getItem('dprod3');if(s){const p=JSON.parse(s);ST={...ST,...p};ST.locations=ST.locations.map(l=>typeof l==='string'?{name:l,km:0}:l);ST.locations=ST.locations.map(l=>({...l,name:hasCorruption(l.name)?fixEnc(l.name):l.name}));ST.shoots=ST.shoots.map(sh=>({...sh,location:hasCorruption(sh.location)?fixEnc(sh.location):sh.location,notes:sh.notes&&hasCorruption(sh.notes)?fixEnc(sh.notes):sh.notes}));}}catch(e){}}
+function save(){try{localStorage.setItem('dprod3',JSON.stringify(ST));}catch(e){}}
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+const pad=n=>String(n).padStart(2,'0');
+const dk=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+function todayStr(){const d=new Date();return dk(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function daysUntil(s){const t=new Date();t.setHours(0,0,0,0);const d=new Date(s);d.setHours(0,0,0,0);return Math.round((d-t)/86400000);}
+const MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+const MS=['jan','feb','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'];
+const DN=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
+const MNS=['Január','Február','Március','Április','Május','Június','Július','Augusztus','Szeptember','Október','November','December'];
+function fd(s){const[y,m,d]=s.split('-');return `${y}. ${MS[+m-1]} ${+d}.`;}
+function fdl(s){const[y,m,d]=s.split('-');return `${y}. ${MN[+m-1]} ${+d}.`;}
+function fm(n){if(!n)return '—';return new Intl.NumberFormat('hu-HU').format(n)+' Ft';}
+function dn(s){return DN[new Date(s).getDay()];}
+function locByName(n){return ST.locations.find(l=>l.name===n)||{name:n,km:0};}
+function sKm(s){return (locByName(s.location).km||0)*2;}
+function sFuel(s){return Math.round((sKm(s)/100)*ST.settings.consumption*(ST.settings.dieselPrice||680));}
+
+// ─── PWA setup ───────────────────────────────────────────────────────
+let deferredInstall=null;
+(function(){
+  const icon=`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23000'/><text y='.9em' font-size='72' x='14'>🎬</text></svg>`;
+  const mf={name:'Dprod Shoot Planner',short_name:'Dprod',display:'standalone',background_color:'#000000',theme_color:'#000000',start_url:'./',icons:[{src:icon,sizes:'192x192',type:'image/svg+xml'}]};
+  try{const b=new Blob([JSON.stringify(mf)],{type:'application/manifest+json'});document.getElementById('pwa-manifest').href=URL.createObjectURL(b);}catch(e){}
+  if('serviceWorker' in navigator){
+    const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>clients.claim());self.addEventListener('fetch',e=>{if(e.request.url.startsWith('http'))e.respondWith(fetch(e.request).catch(()=>new Response('offline')));});`;
+    try{const b=new Blob([sw],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(b)).catch(()=>{});}catch(e){}
+  }
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block';});
+})();
+function triggerInstall(){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>{deferredInstall=null;document.getElementById('installBtn').style.display='none';});}}
+
+// ─── Nav selector ────────────────────────────────────────────────────
+const VIEWS=['calendar','summary','analysis','settings'];
+function moveNavSel(name){
+  const idx=VIEWS.indexOf(name);
+  const btns=document.querySelectorAll('.nav-btn');
+  if(idx<0||!btns[idx])return;
+  const r=btns[idx].getBoundingClientRect(), nr=document.querySelector('.bottom-nav').getBoundingClientRect();
+  const sel=document.getElementById('navSel');
+  sel.style.left=(r.left-nr.left+r.width/2-14)+'px';
+}
+
+// ─── View routing ────────────────────────────────────────────────────
+function showView(name){
+  VIEWS.forEach(v=>{document.getElementById('view-'+v).hidden=(v!==name);document.getElementById('nav-'+v).classList.toggle('active',v===name);});
+  moveNavSel(name);
+  if(name==='calendar')renderCal();
+  if(name==='summary'){summaryM=new Date().getMonth();summaryY=new Date().getFullYear();renderSummary();}
+  if(name==='analysis')renderAnalysis();
+  if(name==='settings')renderSettings();
+}
+
+// ─── Calendar ─────────────────────────────────────────────────────────
+let calM=new Date().getMonth(), calY=new Date().getFullYear();
+function renderCal(){
+  const grid=document.getElementById('calGrid');
+  while(grid.children.length>7)grid.removeChild(grid.lastChild);
+  const first=new Date(calY,calM,1),last=new Date(calY,calM+1,0);
+  let off=first.getDay()-1;if(off<0)off=6;
+  const today=todayStr();const smap={};ST.shoots.forEach(s=>{smap[s.date]=s;});
+  const cell=(d,key,other)=>{
+    const div=document.createElement('div');div.className='cal-day'+(other?' other-m':'');
+    if(key===today&&!other)div.classList.add('today');
+    const sh=smap[key];if(sh)sh.completed?div.classList.add('done-shoot'):div.classList.add('has-shoot');
+    div.innerHTML=`<span>${d}</span>`;
+    div.onclick=()=>sh?openCompleteOrEdit(sh):openShootModal(key);
+    return div;
+  };
+  for(let i=0;i<off;i++){const p=new Date(calY,calM,-off+i+1);grid.appendChild(cell(p.getDate(),dk(p.getFullYear(),p.getMonth()+1,p.getDate()),true));}
+  for(let d=1;d<=last.getDate();d++)grid.appendChild(cell(d,dk(calY,calM+1,d),false));
+  const tot=off+last.getDate(),rem=tot%7===0?0:7-(tot%7);
+  for(let d=1;d<=rem;d++){const n=new Date(calY,calM+1,d);grid.appendChild(cell(d,dk(n.getFullYear(),n.getMonth()+1,d),true));}
+  document.getElementById('monthTitle').textContent=MNS[calM];
+  document.getElementById('calYear').value=calY;
+  renderCountdown();renderUpcoming();
+}
+function changeM(d){calM+=d;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+
+function renderCountdown(){
+  const card=document.getElementById('countdownCard'),today=todayStr();
+  const next=ST.shoots.filter(s=>s.date>=today&&!s.completed).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(!next){card.hidden=true;return;}card.hidden=false;
+  const days=daysUntil(next.date),km=sKm(next),fc=sFuel(next);
+  const tags=[next.startTime&&next.endTime?`<span class="cd-tag">⏱ ${next.startTime}–${next.endTime}</span>`:'',next.videoCount?`<span class="cd-tag">🎥 ${next.videoCount} videó</span>`:'',km?`<span class="cd-tag">🚗 ${km} km · ⛽ ${fm(fc)}</span>`:'',next.expectedEarnings?`<span class="cd-tag">💰 ~${fm(next.expectedEarnings)}</span>`:''].filter(Boolean).join('');
+  card.innerHTML=`<div class="cd-eyebrow">${days===0?'📍 MA VAN!':days===1?'⏳ HOLNAP':'⏳ KÖVETKEZŐ'}</div><div class="cd-loc">${next.location||'—'}</div><div class="cd-when">${fdl(next.date)}, ${dn(next.date)}</div><div class="cd-time">${days===0?'🎬 Ma!':days===1?'1 <span>nap</span>':days+' <span>nap</span>'}</div><div class="cd-meta">${tags}</div>`;
+}
+
+function renderUpcoming(){
+  const el=document.getElementById('upcomingList'),today=todayStr();
+  const list=[...ST.shoots].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🎬</div><h3>Nincs még forgatásod</h3><p>Kattints egy napra, vagy nyomd meg a + gombot!</p></div>`;return;}
+  el.innerHTML=list.map(s=>{
+    const days=daysUntil(s.date);
+    const dl=s.completed?(s.invoiced?'🧾 Számlázva':'✅ Befejezve'):days===0?'🔴 Ma':days===1?'🟡 Holnap':days<0?`${-days} napja volt`:`${days} nap múlva`;
+    const earn=s.completed&&s.actualEarnings?fm(s.actualEarnings):(s.expectedEarnings?'~'+fm(s.expectedEarnings):'—');
+    return `<div class="shoot-row" onclick="openCompleteOrEdit(ST.shoots.find(x=>x.id==='${s.id}'))"><div class="s-dot ${s.completed?(s.invoiced?'inv':'done'):''}"></div><div class="s-info"><div class="s-top">${s.location||'Ismeretlen'}</div><div class="s-sub">${fd(s.date)} · ${s.startTime||''}–${s.endTime||''}</div></div><div class="s-right"><div class="s-earn ${s.completed?'done':''}">${earn}</div><div class="s-st">${dl}</div></div></div>`;
+  }).join('');
+}
+
+// ─── Shoot modal ───────────────────────────────────────────────────────
+let editId=null,selVid=null;
+function openShootModal(dateStr){
+  editId=null;selVid=null;
+  document.getElementById('mTitle').textContent='📹 Új forgatás';
+  document.getElementById('saveBtn').textContent='Mentés';
+  document.getElementById('delWrap').style.display='none';
+  const dg=document.getElementById('dateGroup');
+  if(dateStr){dg.style.display='none';document.getElementById('mSub').textContent=fdl(dateStr);document.getElementById('shootDate').value=dateStr;}
+  else{dg.style.display='block';document.getElementById('mSub').textContent='';document.getElementById('shootDate').value=todayStr();}
+  buildLocSel();document.getElementById('locSel').value='';
+  document.getElementById('newLocIn').style.display='none';document.getElementById('newLocIn').value='';
+  document.getElementById('startTime').value='09:00';document.getElementById('endTime').value='14:00';
+  document.getElementById('expEarn').value='';document.getElementById('shootNotes').value='';
+  document.getElementById('vcIn').style.display='none';document.getElementById('vcIn').value='';
+  document.querySelectorAll('#vcChips .chip').forEach(c=>c.classList.remove('on'));
+  updateFuelEst();document.getElementById('overlayShoot').hidden=false;
+}
+function openEditShoot(s){
+  editId=s.id;selVid=s.videoCount||null;
+  document.getElementById('mTitle').textContent='✏️ Szerkesztés';
+  document.getElementById('mSub').textContent=fdl(s.date);
+  document.getElementById('saveBtn').textContent='Mentés';
+  document.getElementById('delWrap').style.display='block';
+  document.getElementById('dateGroup').style.display='block';
+  document.getElementById('shootDate').value=s.date;
+  buildLocSel();
+  if(ST.locations.find(l=>l.name===s.location)){document.getElementById('locSel').value=s.location;document.getElementById('newLocIn').style.display='none';}
+  else{document.getElementById('locSel').value='__new__';document.getElementById('newLocIn').style.display='block';document.getElementById('newLocIn').value=s.location||'';}
+  document.getElementById('startTime').value=s.startTime||'09:00';document.getElementById('endTime').value=s.endTime||'14:00';
+  document.getElementById('expEarn').value=s.expectedEarnings||'';document.getElementById('shootNotes').value=s.notes||'';
+  document.querySelectorAll('#vcChips .chip').forEach(c=>c.classList.remove('on'));
+  if(s.videoCount===4)document.querySelectorAll('#vcChips .chip')[0].classList.add('on');
+  else if(s.videoCount===8)document.querySelectorAll('#vcChips .chip')[1].classList.add('on');
+  else if(s.videoCount===12)document.querySelectorAll('#vcChips .chip')[2].classList.add('on');
+  else if(s.videoCount){document.getElementById('chip-vc').classList.add('on');document.getElementById('vcIn').style.display='block';document.getElementById('vcIn').value=s.videoCount;}
+  updateFuelEst();document.getElementById('overlayShoot').hidden=false;
+}
+function buildLocSel(){
+  const sel=document.getElementById('locSel');sel.innerHTML='<option value="">Válassz helyszínt...</option>';
+  ST.locations.forEach(l=>{const o=document.createElement('option');o.value=l.name;o.textContent=`${l.name}${l.km?' ('+l.km*2+' km oda-vissza)':''}`;sel.appendChild(o);});
+  const o=document.createElement('option');o.value='__new__';o.textContent='➕ Új helyszín';sel.appendChild(o);
+}
+function onLocChange(){const v=document.getElementById('locSel').value;document.getElementById('newLocIn').style.display=v==='__new__'?'block':'none';updateFuelEst();}
+function updateFuelEst(){
+  const lbl=document.getElementById('fuelEstLbl');
+  const v=document.getElementById('locSel').value;const loc=locByName(v==='__new__'?document.getElementById('newLocIn').value:v);
+  const km=(loc.km||0)*2;const fc=Math.round((km/100)*ST.settings.consumption*(ST.settings.dieselPrice||680));
+  lbl.textContent=km&&fc?`⛽ Becsült üzemanyag: ${fm(fc)} · ${km} km oda-vissza`:'';
+}
+function getLoc(){const v=document.getElementById('locSel').value;return v==='__new__'?document.getElementById('newLocIn').value.trim():(v||'');}
+function setVid(n){
+  document.querySelectorAll('#vcChips .chip').forEach(c=>c.classList.remove('on'));
+  if(n==='x'){document.getElementById('chip-vc').classList.add('on');document.getElementById('vcIn').style.display='block';document.getElementById('vcIn').focus();selVid=null;}
+  else{selVid=n;const cs=document.querySelectorAll('#vcChips .chip');if(n===4)cs[0].classList.add('on');else if(n===8)cs[1].classList.add('on');else if(n===12)cs[2].classList.add('on');document.getElementById('vcIn').style.display='none';}
+}
+function saveShoot(){
+  const loc=getLoc(),date=document.getElementById('shootDate').value;
+  if(!date||!loc)return;
+  const selV=document.getElementById('locSel').value;
+  if(selV==='__new__'&&loc&&!ST.locations.find(l=>l.name===loc))ST.locations.push({name:loc,km:0});
+  const vc=document.getElementById('vcIn').style.display!=='none'?(+document.getElementById('vcIn').value||null):selVid;
+  const shoot={date,location:loc,startTime:document.getElementById('startTime').value,endTime:document.getElementById('endTime').value,videoCount:vc,expectedEarnings:+document.getElementById('expEarn').value||null,notes:document.getElementById('shootNotes').value};
+  if(editId){const s=ST.shoots.find(x=>x.id===editId);if(s)Object.assign(s,shoot);}
+  else ST.shoots.push({id:Date.now().toString(),...shoot,actualEarnings:null,completed:false,invoiced:false,postShootOk:null,postShootNote:''});
+  save();closeShootModal();renderCal();
+  showPill('🎬','Forgatás elmentve!',fd(date));
+}
+function deleteShoot(){if(!editId)return;ST.shoots=ST.shoots.filter(s=>s.id!==editId);save();closeShootModal();renderCal();}
+function closeShootModal(){document.getElementById('overlayShoot').hidden=true;}
+
+// ─── Complete modal ────────────────────────────────────────────────────
+let compId=null;
+function openCompleteOrEdit(s){
+  if(!s)return;compId=s.id;
+  document.getElementById('compDate').textContent=fdl(s.date)+', '+dn(s.date);
+  const km=sKm(s),fc=sFuel(s);
+  document.getElementById('compDet').innerHTML=[
+    `<div class="det"><span class="det-k">Helyszín</span><span class="det-v">${s.location||'—'}</span></div>`,
+    `<div class="det"><span class="det-k">Időpont</span><span class="det-v">${s.startTime||''}–${s.endTime||''}</span></div>`,
+    s.videoCount?`<div class="det"><span class="det-k">Videók</span><span class="det-v">${s.videoCount} videó</span></div>`:'',
+    km?`<div class="det"><span class="det-k">Oda-vissza</span><span class="det-v">${km} km · ⛽ -${fm(fc)}</span></div>`:'',
+    s.notes?`<div class="det"><span class="det-k">Megjegyzés</span><span class="det-v">${s.notes}</span></div>`:'',
+    s.postShootOk!==null?`<div class="det"><span class="det-k">Sikerült?</span><span class="det-v">${s.postShootOk?'✅ Igen':'❌ '+( s.postShootNote||'Nem')}</span></div>`:'',
+  ].join('');
+  const acts=document.getElementById('compActions');
+  if(!s.completed){
+    acts.innerHTML=`<div class="fg"><label class="fl">💰 Mennyit kerestél?</label><div class="mwrap"><input type="number" class="fi" id="actEarn" placeholder="${s.expectedEarnings||0}" inputmode="numeric" value="${s.expectedEarnings||''}" style="font-size:22px;font-weight:900;padding:14px 40px 14px 14px"><span class="msuf" style="font-size:15px">Ft</span></div></div><div class="btn-row"><button class="btn btn-glass" onclick="completeNoEarn()">Kihagyom</button><button class="btn btn-green" onclick="completeShoot()">🎉 Befejezem!</button></div><div style="margin-top:9px"><button class="btn btn-glass" onclick="openEditShoot(ST.shoots.find(x=>x.id==='${s.id}'));closeCompleteModal()">✏️ Szerkesztés</button></div>`;
+  } else {
+    const fc2=sFuel(s);
+    acts.innerHTML=`<div class="net" style="margin-bottom:12px"><div><div class="net-lbl">Bevétel</div><div class="net-n">${fm(s.actualEarnings)}</div></div>${fc2?`<div style="text-align:right"><div style="font-size:11px;color:var(--text2)">⛽ Üzemanyag</div><div style="font-weight:800;color:var(--red)">-${fm(fc2)}</div><div style="font-weight:800;color:var(--green)">${fm((s.actualEarnings||0)-fc2)} nettó</div></div>`:''}</div>${!s.invoiced?`<button class="btn btn-blue" onclick="markInv('${s.id}')">🧾 Kiszámlázva</button>`:`<div style="text-align:center;padding:10px;color:var(--blue);font-weight:800">🧾 Kiszámlázva ✓</div>`}<div style="margin-top:9px"><button class="btn btn-glass" onclick="openEditShoot(ST.shoots.find(x=>x.id==='${s.id}'));closeCompleteModal()">✏️ Szerkesztés</button></div>`;
+  }
+  document.getElementById('overlayComplete').hidden=false;
+}
+function completeShoot(){
+  const s=ST.shoots.find(x=>x.id===compId);
+  if(s){s.completed=true;s.actualEarnings=+document.getElementById('actEarn').value||null;save();}
+  closeCompleteModal();renderCal();
+  if(s){ST.pendingCheck=s.id;save();showPill('🎉','Gratulálok!',`${s.location} · ${fm(s.actualEarnings||s.expectedEarnings)}`);}
+}
+function completeNoEarn(){const s=ST.shoots.find(x=>x.id===compId);if(s){s.completed=true;save();}closeCompleteModal();renderCal();}
+function markInv(id){const s=ST.shoots.find(x=>x.id===id);if(s){s.invoiced=true;save();}closeCompleteModal();renderCal();showPill('🧾','Számlázva!','Remekül megy!');}
+function closeCompleteModal(){document.getElementById('overlayComplete').hidden=true;}
+
+// ─── Post-shoot ────────────────────────────────────────────────────────
+let checkId=null;
+function openCheckModal(s){
+  checkId=s.id;
+  document.getElementById('checkSub').textContent=`${s.location||''} · ${fd(s.date)}`;
+  document.getElementById('checkDet').innerHTML=`<div class="det"><span class="det-k">Vége volt</span><span class="det-v">${s.endTime||'—'}</span></div>${s.videoCount?`<div class="det"><span class="det-k">Videók</span><span class="det-v">${s.videoCount} videó</span></div>`:''}`;
+  document.getElementById('postNoteW').style.display='none';document.getElementById('postNote').value='';
+  document.getElementById('overlayCheck').hidden=false;
+}
+function showPostNote(){document.getElementById('postNoteW').style.display='block';document.getElementById('postNote').focus();}
+function postAns(ok){
+  const s=ST.shoots.find(x=>x.id===checkId);
+  if(s){s.postShootOk=ok;s.postShootNote=ok?'':document.getElementById('postNote').value;save();}
+  ST.pendingCheck=null;save();closeCheckModal();
+  if(ok)showPill('🌟','Szuper!','Sikerült a forgatás – so proud!');
+  else showPill('💪','Rendben!','Följegyeztem, legközelebb jobban megy!');
+}
+function closeCheckModal(){document.getElementById('overlayCheck').hidden=true;}
+
+// ─── closeBg ─────────────────────────────────────────────────────────
+function closeBg(overlayId,closeFn){
+  if(event.target===document.getElementById(overlayId))window[closeFn]&&window[closeFn]();
+}
+window.closeShootModal=closeShootModal;
+window.closeCompleteModal=closeCompleteModal;
+window.closeCheckModal=closeCheckModal;
+
+// ─── Summary ──────────────────────────────────────────────────────────
+let summaryM=new Date().getMonth(),summaryY=new Date().getFullYear();
+function renderSummary(){
+  const tabs=document.getElementById('summaryTabs');tabs.innerHTML='';
+  [[2026],[2027]].forEach(([y])=>{
+    for(let m=0;m<12;m++){
+      const btn=document.createElement('button');
+      btn.className='mtab'+(m===summaryM&&y===summaryY?' on':'');
+      btn.textContent=MS[m]+' '+y;
+      const mm=m,yy=y;btn.onclick=()=>{summaryM=mm;summaryY=yy;renderSummary();};
+      tabs.appendChild(btn);
+    }
+  });
+  setTimeout(()=>{const a=tabs.querySelector('.on');if(a)a.scrollIntoView({inline:'center',behavior:'smooth'});},50);
+  const pfx=`${summaryY}-${pad(summaryM+1)}`;
+  const ms=ST.shoots.filter(s=>s.date.startsWith(pfx));
+  const done=ms.filter(s=>s.completed);
+  const totalE=done.reduce((a,s)=>a+(s.actualEarnings||0),0);
+  const totalV=ms.reduce((a,s)=>a+(s.videoCount||0),0);
+  const clients=[...new Set(ms.map(s=>s.location).filter(Boolean))];
+  const totalKm=ms.reduce((a,s)=>a+sKm(s),0);
+  const totalFuel=ms.reduce((a,s)=>a+sFuel(s),0);
+  const notInv=ms.filter(s=>s.completed&&!s.invoiced).length;
+  document.getElementById('statsGrid').innerHTML=`<div class="stat acc"><div class="stat-n c-acc">${totalE?new Intl.NumberFormat('hu-HU').format(totalE):'0'}</div><div class="stat-u">Ft kereset</div></div><div class="stat"><div class="stat-n">${ms.length}</div><div class="stat-u">forgatási nap</div></div><div class="stat grn"><div class="stat-n c-grn">${totalV}</div><div class="stat-u">videó összesen</div></div><div class="stat"><div class="stat-n">${clients.length}</div><div class="stat-u">ügyfél</div></div>`;
+  const nc=document.getElementById('netCard');
+  if(totalFuel&&totalE){nc.hidden=false;document.getElementById('netVal').textContent=new Intl.NumberFormat('hu-HU').format(totalE-totalFuel)+' Ft';document.getElementById('fuelInfo').innerHTML=`⛽ -${fm(totalFuel)}<br>🚗 ${totalKm} km${notInv?`<br>🧾 ${notInv} kiszámlázatlan`:''}`;}else{nc.hidden=true;}
+  if(!ms.length){document.getElementById('summaryList').innerHTML=`<div class="empty"><div class="empty-icon">📅</div><h3>Ebben a hónapban nincs forgatás</h3></div>`;return;}
+  document.getElementById('summaryList').innerHTML=[...ms].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>{
+    const fc=sFuel(s);const earn=s.completed?(s.actualEarnings?fm(s.actualEarnings):'—'):`~${fm(s.expectedEarnings)}`;
+    const badge=s.invoiced?'<span class="badge b-inv">🧾 Számlázva</span>':s.completed?'<span class="badge b-done">✅ Kész</span>':'<span class="badge b-pend">⏳ Közelgő</span>';
+    return `<div class="sum-shoot ${s.invoiced?'inv-s':s.completed?'done-s':''}"><div class="sum-hd"><div class="sum-date">${fd(s.date)} · ${dn(s.date)}</div>${badge}</div><div class="sum-loc">📍 ${s.location||'—'} · ⏱ ${s.startTime||''}–${s.endTime||''}${s.videoCount?' · 🎥 '+s.videoCount+' videó':''}</div><div class="sum-row"><span>${fc?'⛽ -'+fm(fc):''}</span><span class="sum-earn ${s.completed?'c-grn':'c-org'}">${earn}</span></div></div>`;
+  }).join('');
+}
+
+// ─── Analysis ─────────────────────────────────────────────────────────
+function renderAnalysis(){
+  const el=document.getElementById('analysisContent');
+  const palette=['#c4ff00','#0a84ff','#ff9f0a','#ff453a','#30d158','#5e5ce6'];
+  const now=new Date(),barD=[],kmD=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const pfx=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;const earn=ST.shoots.filter(s=>s.date.startsWith(pfx)&&s.completed).reduce((a,s)=>a+(s.actualEarnings||0),0);barD.push({label:MS[d.getMonth()],value:earn});const km=ST.shoots.filter(s=>s.date.startsWith(pfx)).reduce((a,s)=>a+sKm(s),0);kmD.push({label:MS[d.getMonth()],value:km});}
+  const clientMap={};ST.shoots.filter(s=>s.completed&&s.actualEarnings&&s.location).forEach(s=>{clientMap[s.location]=(clientMap[s.location]||0)+(s.actualEarnings||0);});
+  const clientD=Object.entries(clientMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const totalKmAll=ST.shoots.reduce((a,s)=>a+sKm(s),0);
+  const totalFuelAll=ST.shoots.reduce((a,s)=>a+sFuel(s),0);
+  const totalEarnAll=ST.shoots.filter(s=>s.completed).reduce((a,s)=>a+(s.actualEarnings||0),0);
+  el.innerHTML=`
+    <div class="chart-wrap"><div class="chart-title">💰 Havi kereset – utolsó 6 hónap</div>${barChart(barD,palette[0])}</div>
+    ${clientD.length>=2?`<div class="chart-wrap"><div class="chart-title">🏢 Kereset ügyfelenkénT</div>${donut(clientD.map((d,i)=>({label:d[0],value:d[1],color:palette[i%palette.length]})))}</div>`:''}
+    <div class="chart-wrap"><div class="chart-title">🚗 Havi megtett km</div>${barChart(kmD,palette[1])}</div>
+    <div class="fuel"><div style="font-weight:800;font-size:14px;margin-bottom:10px">⛽ Üzemanyag összesítő</div><div class="fuel-row"><span class="fuel-k">Összes km (oda-vissza)</span><span class="fuel-v c-blu">${totalKmAll} km</span></div><div class="fuel-row"><span class="fuel-k">Diesel ár</span><span class="fuel-v">${fm(ST.settings.dieselPrice)}/L</span></div><div class="fuel-row"><span class="fuel-k">Fogyasztás</span><span class="fuel-v">${ST.settings.consumption} L/100km</span></div><div class="fuel-row"><span class="fuel-k">Összes üzemanyag-ktg.</span><span class="fuel-v c-red">-${fm(totalFuelAll)}</span></div>${totalEarnAll?`<div class="fuel-row"><span class="fuel-k">Nettó kereset összesen</span><span class="fuel-v c-grn">${fm(totalEarnAll-totalFuelAll)}</span></div>`:''}</div>
+    <div class="stats-grid"><div class="stat"><div class="stat-n">${ST.shoots.filter(s=>s.completed).length}</div><div class="stat-u">befejezett forgatás</div></div><div class="stat grn"><div class="stat-n c-grn">${ST.shoots.filter(s=>s.invoiced).length}</div><div class="stat-u">kiszámlázott</div></div></div>
+  `;
+}
+function barChart(data,color){
+  const W=320,H=120,PL=4,PR=4,PT=14,PB=22;
+  const max=Math.max(...data.map(d=>d.value),1);
+  const bw=(W-PL-PR)/data.length-5;
+  let bars='',lbs='';
+  data.forEach((d,i)=>{
+    const x=PL+i*((W-PL-PR)/data.length)+2.5;
+    const bh=Math.max(2,((H-PT-PB)*d.value/max));
+    const y=PT+(H-PT-PB)-bh;
+    const vl=d.value>=1000?Math.round(d.value/1000)+'K':d.value;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${color}" rx="4" opacity=".85"/>`;
+    if(d.value)bars+=`<text x="${x+bw/2}" y="${y-3}" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-family="Inter,sans-serif">${vl}</text>`;
+    lbs+=`<text x="${x+bw/2}" y="${H-5}" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9" font-family="Inter,sans-serif">${d.label}</text>`;
+  });
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${bars}${lbs}</svg>`;
+}
+function donut(data){
+  const total=data.reduce((s,d)=>s+d.value,0);if(!total)return '<div class="empty" style="padding:20px"><p>Nincs adat</p></div>';
+  const CX=85,CY=72,R=58,IR=35;let angle=-Math.PI/2,paths='';
+  data.forEach(d=>{
+    const slice=(d.value/total)*2*Math.PI;
+    const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle);angle+=slice;
+    const x2=CX+R*Math.cos(angle),y2=CY+R*Math.sin(angle);
+    const ix1=CX+IR*Math.cos(angle-slice),iy1=CY+IR*Math.sin(angle-slice);
+    const ix2=CX+IR*Math.cos(angle),iy2=CY+IR*Math.sin(angle);
+    const la=slice>Math.PI?1:0;
+    paths+=`<path d="M${ix1},${iy1} L${x1},${y1} A${R},${R},0,${la},1,${x2},${y2} L${ix2},${iy2} A${IR},${IR},0,${la},0,${ix1},${iy1} Z" fill="${d.color}"/>`;
+  });
+  const leg=data.map(d=>`<div class="leg"><div class="leg-dot" style="background:${d.color}"></div>${d.label.length>14?d.label.slice(0,13)+'…':d.label}: ${fm(d.value)}</div>`).join('');
+  return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><svg viewBox="0 0 ${CX*2} ${CY*2}" style="width:150px;min-width:150px">${paths}</svg><div class="legend">${leg}</div></div>`;
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────
+function renderSettings(){
+  document.getElementById('locationsList').innerHTML=ST.locations.map((l,i)=>`<div class="loc-item"><div><div class="loc-nm">📍 ${l.name}</div>${l.km?`<div class="loc-km">🚗 ${l.km} km oda · ${l.km*2} km oda-vissza</div>`:`<div class="loc-km" style="color:var(--orange)">⚠️ Adj meg távolságot a beállításokban</div>`}</div><button class="del-btn" onclick="delLoc(${i})">×</button></div>`).join('');
+  ['morning','evening','postcheck','invoice'].forEach(k=>{const map={morning:'morningGreet',evening:'eveningRemind',postcheck:'postShootCheck',invoice:'invoiceRemind'};const el=document.getElementById('tog-'+k);if(el)el.className='tog'+(ST.settings[map[k]]?' on':'');});
+  document.getElementById('daysBefore').value=ST.settings.daysBefore||1;
+  document.getElementById('dieselPrice').value=ST.settings.dieselPrice||680;
+  ['65','70','80'].forEach(v=>{const btn=document.getElementById('chip-'+v);if(btn)btn.classList.toggle('on',ST.settings.consumption===(v==='65'?6.5:v==='70'?7:8));});
+  buildNotifPreview();
+}
+function buildNotifPreview(){
+  const el=document.getElementById('notifPreview'),today=todayStr();
+  const upcoming=ST.shoots.filter(s=>s.date>=today&&!s.completed).sort((a,b)=>a.date.localeCompare(b.date));
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yStr=dk(yesterday.getFullYear(),yesterday.getMonth()+1,yesterday.getDate());
+  const yShoot=ST.shoots.find(s=>s.date===yStr&&s.completed);
+  const uninv=ST.shoots.filter(s=>s.completed&&!s.invoiced&&s.date<today);
+  const items=[];
+  if(upcoming.length){const next=upcoming[0];const days=daysUntil(next.date);if(days<=ST.settings.daysBefore)items.push({icon:'📅',title:'Forgatás emlékeztető',desc:`${days===0?'Ma!':days===1?'Holnap!':days+' nap múlva:'} ${next.location}`});else items.push({icon:'📅',title:`Következő értesítés ${days-ST.settings.daysBefore} nap múlva`,desc:next.location});}
+  if(ST.settings.morningGreet&&yShoot)items.push({icon:'🌅',title:'Reggeli gratulálás',desc:`Tegnap kerestél: ${fm(yShoot.actualEarnings)}`});
+  if(ST.settings.eveningRemind)items.push({icon:'🌙',title:'Esti emlékeztető',desc:'Este jelzi: írd be a kereset összegét!'});
+  if(ST.settings.postShootCheck)items.push({icon:'🎬',title:'Sikerült? – visszajelzés',desc:'2 órával a forgatás vége után kérdezi'});
+  if(ST.settings.invoiceRemind&&uninv.length)items.push({icon:'🧾',title:`${uninv.length} kiszámlázatlan forgatás`,desc:uninv.map(s=>s.location).join(', ')});
+  el.innerHTML=items.length?items.map(i=>`<div class="notif-prev"><span class="np-icon">${i.icon}</span><div><div class="np-title">${i.title}</div><div class="np-desc">${i.desc}</div></div></div>`).join(''):`<div class="notif-prev"><span class="np-icon">✅</span><div><div class="np-title">Minden rendben</div><div class="np-desc">Nincs aktív emlékeztető most</div></div></div>`;
+}
+function addLoc(){
+  const name=document.getElementById('newLocName').value.trim(),km=+document.getElementById('newLocKm').value||0;
+  if(!name)return;if(ST.locations.find(l=>l.name===name)){showPill('⚠️','Már létezik!','Ez a helyszín már fel van véve');return;}
+  ST.locations.push({name,km});save();document.getElementById('newLocName').value='';document.getElementById('newLocKm').value='';renderSettings();
+  showPill('📍','Helyszín hozzáadva!',name);
+}
+function delLoc(i){ST.locations.splice(i,1);save();renderSettings();}
+function togSetting(key){ST.settings[key]=!ST.settings[key];save();renderSettings();}
+function saveSetting(key,val){ST.settings[key]=val;save();}
+function saveFuel(){ST.settings.dieselPrice=+document.getElementById('dieselPrice').value||680;save();}
+function setCons(v){ST.settings.consumption=v;save();renderSettings();}
+
+// ─── iOS Notification Pill ────────────────────────────────────────────
+let pillQ=[],pillBusy=false,pillTimer=null;
+function showPill(icon,title,sub='',ms=5000){
+  pillQ.push({icon,title,sub,ms});
+  if(!pillBusy)nextPill();
+}
+function nextPill(){
+  if(!pillQ.length){pillBusy=false;return;}
+  pillBusy=true;
+  const{icon,title,sub,ms}=pillQ.shift();
+  const p=document.getElementById('pill');
+  p.style.animation='none';p.offsetHeight;
+  p.style.animation='pillIn .5s var(--spring) forwards';
+  document.getElementById('pillIcon').textContent=icon;
+  document.getElementById('pillTitle').textContent=title;
+  document.getElementById('pillSub').textContent=sub;
+  p.hidden=false;
+  clearTimeout(pillTimer);
+  pillTimer=setTimeout(()=>{
+    p.style.animation='pillOut .35s ease-in forwards';
+    setTimeout(()=>{p.hidden=true;setTimeout(nextPill,300);},350);
+  },ms);
+}
+function dismissPill(){
+  clearTimeout(pillTimer);
+  const p=document.getElementById('pill');
+  p.style.animation='pillOut .3s ease-in forwards';
+  setTimeout(()=>{p.hidden=true;setTimeout(nextPill,200);},300);
+}
+
+// ─── Notifications check ──────────────────────────────────────────────
+function checkAllNotifs(){
+  const today=todayStr();
+  if(ST.pendingCheck&&ST.settings.postShootCheck){const s=ST.shoots.find(x=>x.id===ST.pendingCheck);if(s&&s.postShootOk===null)setTimeout(()=>openCheckModal(s),600);}
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yStr=dk(yesterday.getFullYear(),yesterday.getMonth()+1,yesterday.getDate());
+  const yShoot=ST.shoots.find(s=>s.date===yStr&&s.completed);
+  if(ST.settings.morningGreet&&yShoot)showPill('🌅','Gratulálok a tegnapi forgatáshoz!',`Kerestél: ${fm(yShoot.actualEarnings)}`);
+  if(ST.settings.daysBefore){
+    const target=new Date();target.setDate(target.getDate()+ST.settings.daysBefore);
+    const tStr=dk(target.getFullYear(),target.getMonth()+1,target.getDate());
+    const s=ST.shoots.find(x=>x.date===tStr&&!x.completed);
+    if(s)showPill('📅',`${ST.settings.daysBefore} nap múlva forgatás!`,s.location);
+  }
+  const d=new Date();
+  if(d.getDate()<=3&&ST.settings.invoiceRemind){
+    const uninv=ST.shoots.filter(s=>s.completed&&!s.invoiced&&s.date<today);
+    if(uninv.length)showPill('🧾','Ne felejtsd el kiszámlázni!',uninv.map(s=>s.location).slice(0,2).join(', '),10000);
+  }
+  if(ST.settings.eveningRemind){const ts=ST.shoots.find(s=>s.date===today&&s.completed&&!s.actualEarnings);if(ts)showPill('🌙','Írd be a kereset összegét!',ts.location);}
+  renderSettings();
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────
+load();
+
+// Seed sample data
+if(!ST.shoots.length){
+  const t=new Date(),t2=new Date(),t3=new Date();
+  t.setDate(t.getDate()+2);t2.setDate(t2.getDate()-1);t3.setDate(t3.getDate()+8);
+  ST.shoots.push(
+    {id:'s1',date:dk(t.getFullYear(),t.getMonth()+1,t.getDate()),location:'Gedeon Nyíregyháza',startTime:'09:00',endTime:'14:00',videoCount:8,expectedEarnings:80000,actualEarnings:null,completed:false,invoiced:false,postShootOk:null,postShootNote:'',notes:''},
+    {id:'s2',date:dk(t2.getFullYear(),t2.getMonth()+1,t2.getDate()),location:'Strollers',startTime:'10:00',endTime:'15:00',videoCount:4,expectedEarnings:50000,actualEarnings:52000,completed:true,invoiced:false,postShootOk:true,postShootNote:'',notes:''},
+    {id:'s3',date:dk(t3.getFullYear(),t3.getMonth()+1,t3.getDate()),location:'Kovács Műszaki Üzletház',startTime:'08:00',endTime:'13:00',videoCount:12,expectedEarnings:120000,actualEarnings:null,completed:false,invoiced:false,postShootOk:null,postShootNote:'',notes:''}
+  );
+  save();
+}
+
+// Set calendar to current month/year (dec 2026 if that's now)
+calM=new Date().getMonth();calY=new Date().getFullYear();
+if(calY<2026)calY=2026;
+
+renderCal();
+renderSettings();
+setTimeout(()=>moveNavSel('calendar'),100);
+setTimeout(checkAllNotifs,1200);
+setTimeout(()=>{
+  if('Notification' in window&&Notification.permission==='default')
+    Notification.requestPermission().then(p=>{if(p==='granted')showPill('🔔','Értesítések bekapcsolva!','Szuper, mindig értesítünk!');});
+},3000);
+</script>
